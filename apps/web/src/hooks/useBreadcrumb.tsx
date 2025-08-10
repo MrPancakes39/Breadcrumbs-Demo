@@ -10,9 +10,9 @@ import type {
 } from "@tanstack/react-router";
 
 interface BreadcrumbState {
-  stack: BreadcrumbItem[];
-  push: (item: BreadcrumbItem) => void;
-  pop: () => void;
+  list: BreadcrumbItem[];
+  add: (item: BreadcrumbItem) => void;
+  remove: (to: BreadcrumbItem) => void;
 }
 
 type BreadcrumbItem<
@@ -25,31 +25,62 @@ type BreadcrumbItem<
     to: ToPathOption<TRouter, TFrom, TTo> & {};
   };
 
+function insertSorted(list: BreadcrumbItem[], item: BreadcrumbItem) {
+  // Find the correct insertion position using binary search
+  let left = 0;
+  let right = list.length;
+
+  while (left < right) {
+    const mid = Math.floor((left + right) / 2);
+    if (list[mid].to < item.to) {
+      left = mid + 1;
+    } else {
+      right = mid;
+    }
+  }
+
+  // Insert the new value at the found position
+  list.splice(left, 0, item);
+  return list;
+}
+
 const useBreadcrumbStore = create<BreadcrumbState>()((set) => ({
-  stack: [],
-  push: (path) => set((state) => ({ stack: [...state.stack, path] })),
-  pop: () => set((state) => ({ stack: state.stack.slice(0, -1) })),
+  list: [],
+  add: (item) =>
+    set((state) => {
+      const itemExists = state.list.find((i) => i.to === item.to) !== undefined;
+      if (itemExists) return state;
+      return {
+        list: [...insertSorted(state.list, item)],
+      };
+    }),
+  remove: (item) =>
+    set((state) => {
+      return {
+        list: state.list.filter((i) => i.to !== item.to),
+      };
+    }),
 }));
 
-const getStack = (state: BreadcrumbState) => state.stack;
-const getPush = (state: BreadcrumbState) => state.push;
-const getPop = (state: BreadcrumbState) => state.pop;
+const getList = (state: BreadcrumbState) => state.list;
+const getAdd = (state: BreadcrumbState) => state.add;
+const getRemove = (state: BreadcrumbState) => state.remove;
 
 export function useBreadcrumbState() {
-  return useBreadcrumbStore(getStack);
+  return useBreadcrumbStore(getList);
 }
 
 export function useBreadcrumbsManager<TTo extends NonNullable<ToOptions["to"]>>(
   item: BreadcrumbItem<RegisteredRouter, string, TTo>
 ) {
-  const push = useBreadcrumbStore(getPush);
-  const pop = useBreadcrumbStore(getPop);
+  const add = useBreadcrumbStore(getAdd);
+  const remove = useBreadcrumbStore(getRemove);
 
   useEffect(() => {
-    push(item);
+    add(item);
 
     return () => {
-      pop();
+      remove(item);
     };
   });
 }
