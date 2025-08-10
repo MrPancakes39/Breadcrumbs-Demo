@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { Button } from "@/components/ui/button";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
   component: HomeComponent,
@@ -14,18 +15,12 @@ function HomeComponent() {
       </p>
 
       <div className="mt-6 flex gap-3">
-        <a
-          href="/patients"
-          className="inline-block bg-primary text-white px-4 py-2 rounded-md shadow hover:bg-teal-600 transition"
-        >
-          View Patients
-        </a>
-        <a
-          href="/about"
-          className="inline-block border border-gray-200 px-4 py-2 rounded-md text-gray-700 hover:bg-gray-50 transition"
-        >
-          About
-        </a>
+        <Button asChild>
+          <Link to="/patients">View Patients</Link>
+        </Button>
+        <Button variant="outline" asChild>
+          <Link to="/about">About</Link>
+        </Button>
       </div>
     </section>
   );
