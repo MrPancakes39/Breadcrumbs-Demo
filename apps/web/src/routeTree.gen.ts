@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as PatientsRouteImport } from './routes/patients'
+import { Route as LabRouteImport } from './routes/lab'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PatientsIndexRouteImport } from './routes/patients/index'
@@ -20,6 +21,11 @@ import { Route as LabTestIdRouteImport } from './routes/lab/$testId'
 const PatientsRoute = PatientsRouteImport.update({
   id: '/patients',
   path: '/patients',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LabRoute = LabRouteImport.update({
+  id: '/lab',
+  path: '/lab',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -38,9 +44,9 @@ const PatientsIndexRoute = PatientsIndexRouteImport.update({
   getParentRoute: () => PatientsRoute,
 } as any)
 const LabIndexRoute = LabIndexRouteImport.update({
-  id: '/lab/',
-  path: '/lab/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => LabRoute,
 } as any)
 const PatientsPatientIdRoute = PatientsPatientIdRouteImport.update({
   id: '/$patientId',
@@ -48,18 +54,19 @@ const PatientsPatientIdRoute = PatientsPatientIdRouteImport.update({
   getParentRoute: () => PatientsRoute,
 } as any)
 const LabTestIdRoute = LabTestIdRouteImport.update({
-  id: '/lab/$testId',
-  path: '/lab/$testId',
-  getParentRoute: () => rootRouteImport,
+  id: '/$testId',
+  path: '/$testId',
+  getParentRoute: () => LabRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/lab': typeof LabRouteWithChildren
   '/patients': typeof PatientsRouteWithChildren
   '/lab/$testId': typeof LabTestIdRoute
   '/patients/$patientId': typeof PatientsPatientIdRoute
-  '/lab': typeof LabIndexRoute
+  '/lab/': typeof LabIndexRoute
   '/patients/': typeof PatientsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -74,6 +81,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/lab': typeof LabRouteWithChildren
   '/patients': typeof PatientsRouteWithChildren
   '/lab/$testId': typeof LabTestIdRoute
   '/patients/$patientId': typeof PatientsPatientIdRoute
@@ -85,10 +93,11 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/lab'
     | '/patients'
     | '/lab/$testId'
     | '/patients/$patientId'
-    | '/lab'
+    | '/lab/'
     | '/patients/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -102,6 +111,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
+    | '/lab'
     | '/patients'
     | '/lab/$testId'
     | '/patients/$patientId'
@@ -112,9 +122,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  LabRoute: typeof LabRouteWithChildren
   PatientsRoute: typeof PatientsRouteWithChildren
-  LabTestIdRoute: typeof LabTestIdRoute
-  LabIndexRoute: typeof LabIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -124,6 +133,13 @@ declare module '@tanstack/react-router' {
       path: '/patients'
       fullPath: '/patients'
       preLoaderRoute: typeof PatientsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lab': {
+      id: '/lab'
+      path: '/lab'
+      fullPath: '/lab'
+      preLoaderRoute: typeof LabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -149,10 +165,10 @@ declare module '@tanstack/react-router' {
     }
     '/lab/': {
       id: '/lab/'
-      path: '/lab'
-      fullPath: '/lab'
+      path: '/'
+      fullPath: '/lab/'
       preLoaderRoute: typeof LabIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof LabRoute
     }
     '/patients/$patientId': {
       id: '/patients/$patientId'
@@ -163,13 +179,25 @@ declare module '@tanstack/react-router' {
     }
     '/lab/$testId': {
       id: '/lab/$testId'
-      path: '/lab/$testId'
+      path: '/$testId'
       fullPath: '/lab/$testId'
       preLoaderRoute: typeof LabTestIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof LabRoute
     }
   }
 }
+
+interface LabRouteChildren {
+  LabTestIdRoute: typeof LabTestIdRoute
+  LabIndexRoute: typeof LabIndexRoute
+}
+
+const LabRouteChildren: LabRouteChildren = {
+  LabTestIdRoute: LabTestIdRoute,
+  LabIndexRoute: LabIndexRoute,
+}
+
+const LabRouteWithChildren = LabRoute._addFileChildren(LabRouteChildren)
 
 interface PatientsRouteChildren {
   PatientsPatientIdRoute: typeof PatientsPatientIdRoute
@@ -188,9 +216,8 @@ const PatientsRouteWithChildren = PatientsRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  LabRoute: LabRouteWithChildren,
   PatientsRoute: PatientsRouteWithChildren,
-  LabTestIdRoute: LabTestIdRoute,
-  LabIndexRoute: LabIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
