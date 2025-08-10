@@ -34,18 +34,19 @@ export const Route = createFileRoute("/lab/")({
 });
 
 function LabResultsListPage() {
-  useBreadcrumbsManager({
-    title: "Lab Results",
-    to: Route.to,
-  });
-
   const navigate = Route.useNavigate();
   const search = Route.useSearch();
 
+  useBreadcrumbsManager({
+    title: "Lab Results",
+    to: Route.to,
+    search,
+  });
+
   const setQuery = (q: typeof search.query) =>
-    navigate({ search: { query: q } });
+    navigate({ search: (prev) => ({ ...prev, query: q }) });
   const setStatus = (s: typeof search.status) =>
-    navigate({ search: { status: s } });
+    navigate({ search: (prev) => ({ ...prev, status: s }) });
 
   const results = useMemo(() => {
     const q = search.query.trim().toLowerCase();
@@ -96,7 +97,7 @@ function LabResultsListPage() {
             </SelectTrigger>
             <SelectContent>
               {STATUS_OPTIONS.map((s) => (
-                <SelectItem key={s} value={s}>
+                <SelectItem key={s} value={s} className="capitalize">
                   {s}
                 </SelectItem>
               ))}
