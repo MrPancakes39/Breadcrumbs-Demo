@@ -9,6 +9,9 @@ import type {
   ToPathOption,
 } from "@tanstack/react-router";
 
+// ============================================================================
+// Types
+
 interface BreadcrumbState {
   list: BreadcrumbItem[];
   add: (item: BreadcrumbItem) => void;
@@ -25,6 +28,27 @@ type BreadcrumbItem<
     to: ToPathOption<TRouter, TFrom, TTo> & {};
   };
 
+// ============================================================================
+// Utils
+
+const regex = /\/+$/;
+
+function sanitizePathname(pathname: string) {
+  if (pathname.endsWith("/")) {
+    return pathname.replace(regex, "");
+  }
+  return pathname;
+}
+
+function pathCmp(a: string, b: string) {
+  const x = sanitizePathname(a);
+  const y = sanitizePathname(b);
+
+  if (x < y) return -1;
+  if (x > y) return 1;
+  return 0;
+}
+
 function insertSorted(list: BreadcrumbItem[], item: BreadcrumbItem) {
   // Find the correct insertion position using binary search
   let left = 0;
@@ -32,7 +56,7 @@ function insertSorted(list: BreadcrumbItem[], item: BreadcrumbItem) {
 
   while (left < right) {
     const mid = Math.floor((left + right) / 2);
-    if (list[mid].to < item.to) {
+    if (pathCmp(list[mid].to, item.to) < 0) {
       left = mid + 1;
     } else {
       right = mid;
@@ -44,11 +68,14 @@ function insertSorted(list: BreadcrumbItem[], item: BreadcrumbItem) {
   return list;
 }
 
+// ============================================================================
+
 const useBreadcrumbStore = create<BreadcrumbState>()((set) => ({
   list: [],
   add: (item) =>
     set((state) => {
-      const itemExists = state.list.find((i) => i.to === item.to) !== undefined;
+      const itemExists =
+        state.list.find((i) => pathCmp(i.to, item.to) === 0) !== undefined;
       if (itemExists) return state;
       return {
         list: [...insertSorted(state.list, item)],
