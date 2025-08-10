@@ -2,7 +2,7 @@
   "lockfileVersion": 1,
   "workspaces": {
     "": {
-      "name": "my-better-t-app",
+      "name": "test-breadcrumb",
       "devDependencies": {
         "turbo": "^2.5.4",
       },
