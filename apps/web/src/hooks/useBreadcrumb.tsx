@@ -84,7 +84,7 @@ const useBreadcrumbStore = create<BreadcrumbState>()((set) => ({
   remove: (item) =>
     set((state) => {
       return {
-        list: state.list.filter((i) => i.to !== item.to),
+        list: state.list.filter((i) => pathCmp(i.to, item.to) !== 0),
       };
     }),
 }));
