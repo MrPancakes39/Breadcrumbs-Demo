@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { samplePatients, type Patient } from "./index";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { useBreadcrumbsManager } from "@/hooks/useBreadcrumb";
+import { samplePatients, type Patient } from "@/lib/patient-data";
 
 export const Route = createFileRoute("/patients/$patientId")({
   component: PatientDetailsComponent,
