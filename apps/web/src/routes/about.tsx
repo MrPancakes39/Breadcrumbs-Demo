@@ -1,3 +1,4 @@
+import { useBreadcrumbsManager } from "@/hooks/useBreadcrumb";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/about")({
@@ -5,6 +6,11 @@ export const Route = createFileRoute("/about")({
 });
 
 function AboutComponent() {
+  useBreadcrumbsManager({
+    title: "About",
+    to: Route.to,
+  });
+
   return (
     <div>
       <h2 className="text-2xl font-semibold text-gray-800">About</h2>

@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { useBreadcrumbsManager } from "@/hooks/useBreadcrumb";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
@@ -6,6 +7,11 @@ export const Route = createFileRoute("/")({
 });
 
 function HomeComponent() {
+  useBreadcrumbsManager({
+    title: "Home",
+    to: Route.to,
+  });
+
   return (
     <section>
       <h1 className="text-3xl font-semibold text-primary">Welcome</h1>

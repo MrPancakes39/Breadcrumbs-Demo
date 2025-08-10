@@ -26,16 +26,14 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "./ui/drawer";
+import { useBreadcrumbState } from "@/hooks/useBreadcrumb";
 
 const ITEMS_TO_DISPLAY = 3;
 
 export function BreadcrumbContent() {
   const [open, setOpen] = useState(false);
 
-  const breadcrumbRoutes: {
-    name: string;
-    path: string;
-  }[] = [];
+  const breadcrumbRoutes = useBreadcrumbState();
   const isDesktop = !useIsMobile();
 
   const displayedRoutes =
@@ -51,9 +49,7 @@ export function BreadcrumbContent() {
         {displayedRoutes[0] !== undefined && (
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
-              <Link to={displayedRoutes[0].path}>
-                {displayedRoutes[0].name}
-              </Link>
+              <Link {...displayedRoutes[0]}>{displayedRoutes[0].title}</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
         )}
@@ -74,7 +70,7 @@ export function BreadcrumbContent() {
                       .slice(1, -ITEMS_TO_DISPLAY + 1)
                       .map((route, index) => (
                         <DropdownMenuItem key={index}>
-                          <Link to={route.path}>{route.name}</Link>
+                          <Link {...route}>{route.title}</Link>
                         </DropdownMenuItem>
                       ))}
                   </DropdownMenuContent>
@@ -95,12 +91,8 @@ export function BreadcrumbContent() {
                       {breadcrumbRoutes
                         .slice(1, -ITEMS_TO_DISPLAY + 1)
                         .map((route, index) => (
-                          <Link
-                            key={index}
-                            to={route.path}
-                            className="py-1 text-sm"
-                          >
-                            {route.name}
+                          <Link key={index} {...route} className="py-1 text-sm">
+                            {route.title}
                           </Link>
                         ))}
                     </div>
@@ -123,7 +115,7 @@ export function BreadcrumbContent() {
                 asChild
                 className="max-w-20 truncate md:max-w-none"
               >
-                <Link to={route.path}>{route.name}</Link>
+                <Link {...route}>{route.title}</Link>
               </BreadcrumbLink>
             </BreadcrumbItem>
           </Fragment>

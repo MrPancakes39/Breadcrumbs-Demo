@@ -1,3 +1,4 @@
+import { useBreadcrumbsManager } from "@/hooks/useBreadcrumb";
 import { createFileRoute } from "@tanstack/react-router";
 
 type Patient = {
@@ -22,6 +23,11 @@ export const Route = createFileRoute("/patients/")({
 });
 
 function PatientsComponent() {
+  useBreadcrumbsManager({
+    title: "Patients",
+    to: Route.to,
+  });
+
   const { patients } = Route.useLoaderData() as { patients: Patient[] };
 
   return (
