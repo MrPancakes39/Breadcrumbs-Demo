@@ -18,7 +18,7 @@ interface BreadcrumbState {
 type BreadcrumbItem<
   TRouter extends AnyRouter = RegisteredRouter,
   TFrom extends string = string,
-  TTo extends ToOptions["to"] = "."
+  TTo extends ToOptions["to"] = "/"
 > = SearchParamOptions<TRouter, TFrom, TTo> &
   PathParamOptions<TRouter, TFrom, TTo> & {
     title: string;
@@ -39,18 +39,16 @@ export function useBreadcrumbState() {
   return useBreadcrumbStore(getStack);
 }
 
-export function useBreadcrumbsManager<TTo extends ToOptions["to"]>(
+export function useBreadcrumbsManager<TTo extends NonNullable<ToOptions["to"]>>(
   item: BreadcrumbItem<RegisteredRouter, string, TTo>
 ) {
   const push = useBreadcrumbStore(getPush);
   const pop = useBreadcrumbStore(getPop);
 
   useEffect(() => {
-    console.log("pushing", item);
     push(item);
 
     return () => {
-      console.log("popping", item);
       pop();
     };
   });
