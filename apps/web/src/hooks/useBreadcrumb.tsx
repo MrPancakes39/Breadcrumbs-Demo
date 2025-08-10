@@ -16,6 +16,7 @@ interface BreadcrumbState {
   list: BreadcrumbItem[];
   add: (item: BreadcrumbItem) => void;
   remove: (to: BreadcrumbItem) => void;
+  update: (item: BreadcrumbItem) => void;
 }
 
 type BreadcrumbItem<
@@ -87,27 +88,64 @@ const useBreadcrumbStore = create<BreadcrumbState>()((set) => ({
         list: state.list.filter((i) => pathCmp(i.to, item.to) !== 0),
       };
     }),
+  update: (item) =>
+    set((state) => {
+      return {
+        list: state.list.map((i) => {
+          if (pathCmp(i.to, item.to) === 0) {
+            return item;
+          }
+          return i;
+        }),
+      };
+    }),
 }));
 
 const getList = (state: BreadcrumbState) => state.list;
 const getAdd = (state: BreadcrumbState) => state.add;
 const getRemove = (state: BreadcrumbState) => state.remove;
+const getUpdate = (state: BreadcrumbState) => state.update;
 
 export function useBreadcrumbState() {
   return useBreadcrumbStore(getList);
 }
 
+type ManagerOptions<TTo extends NonNullable<ToOptions["to"]>> = BreadcrumbItem<
+  RegisteredRouter,
+  string,
+  TTo
+> & {
+  /**
+   * The type of operation to perform on the breadcrumb list.
+   *
+   * - "set": Adds & Removes the item to the list.
+   * - "update": Updates the item in the list without insertion or removal.
+   *
+   * @default "set"
+   */
+  operation?: "set" | "update";
+};
+
 export function useBreadcrumbsManager<TTo extends NonNullable<ToOptions["to"]>>(
-  item: BreadcrumbItem<RegisteredRouter, string, TTo>
+  options: ManagerOptions<TTo>
 ) {
   const add = useBreadcrumbStore(getAdd);
   const remove = useBreadcrumbStore(getRemove);
+  const update = useBreadcrumbStore(getUpdate);
+
+  const { operation = "set", ...item } = options;
 
   useEffect(() => {
-    add(item);
+    if (operation === "set") {
+      add(item);
+    } else {
+      update(item);
+    }
 
     return () => {
-      remove(item);
+      if (operation === "set") {
+        remove(item);
+      }
     };
   });
 }

@@ -41,6 +41,7 @@ function LabResultsListPage() {
     title: "Lab Results",
     to: Route.to,
     search,
+    operation: "update",
   });
 
   const setQuery = (q: typeof search.query) =>
