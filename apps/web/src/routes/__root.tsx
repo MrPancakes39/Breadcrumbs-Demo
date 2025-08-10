@@ -41,6 +41,12 @@ function RootComponent() {
                   Patients
                 </Link>
                 <Link
+                  to="/lab"
+                  className="text-gray-600 hover:text-primary transition"
+                >
+                  Lab Results
+                </Link>
+                <Link
                   to="/about"
                   className="text-gray-600 hover:text-primary transition"
                 >
